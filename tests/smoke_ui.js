@@ -1,0 +1,22 @@
+const { chromium } = require('playwright');
+const path = require('path');
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage(); const errs = [];
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', e => errs.push(String(e)));
+  await p.goto('file://' + path.resolve(__dirname, '..', 'index.html'));
+  const fail = []; const chk = (c, m) => { if (!c) fail.push(m); };
+  const txt = () => p.innerText('#summary');
+  chk((await txt()).includes('14日') && (await txt()).includes('14,000円'), 'T01 default render');
+  await p.click('[data-preset=retire]'); chk((await p.innerText('#summary')).includes('540,000円'), 'retire preset loss 540,000');
+  await p.click('[data-preset=hourly]'); chk((await p.innerText('#warnings')).includes('不足2.0日') && (await p.innerText('#summary')).includes('9,330円'), 'hourly trap');
+  await p.click('[data-preset=student]'); chk((await p.innerText('#summary')).includes('6,250円'), 'student');
+  await p.fill('#attendance_rate_pct', '79.9'); chk((await p.innerText('#warnings')).includes('付与は0日'), 'zero grant');
+  const keep = await p.evaluate(() => localStorage.getItem('paid_leave_days_checker_v1')); chk(keep && keep.includes('79.9'), 'localStorage saved');
+  await p.reload(); chk(await p.inputValue('#attendance_rate_pct') === '79.9', 'restore after reload');
+  await p.click('#reset'); chk(await p.inputValue('#tenure_years') === '3.5', 'reset');
+  await p.click('#copy'); await p.waitForTimeout(300); chk((await p.innerText('#copymsg')).length > 0, 'copy msg');
+  const sw = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]); chk(sw[0] <= sw[1], 'horizontal scroll ' + sw);
+  chk(errs.length === 0, 'console errors: ' + errs.join('|'));
+  await b.close(); console.log(fail.length ? 'FAIL ' + fail.join('; ') : 'smoke PASS (0 console errors, no horizontal scroll at 390px)'); process.exit(fail.length ? 1 : 0);
+})();

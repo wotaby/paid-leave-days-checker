@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年次有給休暇 付与日数・時効・未消化損失額チェッカー</title>
+<meta name="description" content="付与日数（比例付与）・時効2年・年5日義務・計画的付与・未消化損失額を概算する無料ツール。入力はブラウザ内のみで処理されます。">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>年次有給休暇「付与日数・比例付与・時効2年・計画的付与＆未消化損失額」チェッカー</h1>
+<p class="sub">労働基準法第39条・第115条に基づく概算シミュレーション。入力内容は端末内（localStorage）にのみ保存され、送信されません。</p></header>
+<main>
+<section class="card"><h2>プリセット <span class="badge">参考目安（2026年12月時点）</span></h2>
+<div class="presets">
+<button type="button" data-preset="regular35">標準正社員・3.5年目</button>
+<button type="button" data-preset="student">学生バイト・週2日</button>
+<button type="button" data-preset="retire">退職前・未消化確認</button>
+<button type="button" data-preset="hourly">時間単位年休トラップ</button>
+</div></section>
+<section class="card"><h2>勤務形態・有給付与条件</h2>
+<label>勤務区分
+<select id="work_pattern"><option value="regular">週30時間以上／週5日以上（年217日以上）</option><option value="part_4">週4日（年169〜216日）</option><option value="part_3">週3日（年121〜168日）</option><option value="part_2">週2日（年73〜120日）</option><option value="part_1">週1日（年48〜72日）</option></select></label>
+<label>継続勤務年数（年）<input id="tenure_years" type="number" min="0" max="45" step="0.5" inputmode="decimal"></label>
+<label>直近算定期間の出勤率（%）<input id="attendance_rate_pct" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label>
+<label>前年度からの繰越残日数（日）<input id="carryover_days" type="number" min="0" max="20" step="0.5" inputmode="decimal"></label>
+<label>会社の計画的付与日数（日）<input id="planned_grant_days" type="number" min="0" max="20" step="1" inputmode="decimal"></label>
+<label>今年度の自己申請取得予定日数（日）<input id="planned_use_days" type="number" min="0" max="40" step="0.5" inputmode="decimal"></label>
+<label>今年度の時間単位年休取得予定（時間）<input id="hourly_leave_hours" type="number" min="0" max="40" step="1" inputmode="decimal"></label>
+<label class="chk"><input id="is_retiring" type="checkbox"> 退職予定あり</label>
+</section>
+<section class="card"><h2>賃金・有給日額価値 <span class="badge">参考目安（2026年12月時点）</span></h2>
+<label>賃金算定方式
+<select id="wage_calc_method"><option value="normal">通常の賃金</option><option value="average">平均賃金</option><option value="std_monthly">標準報酬日額</option></select></label>
+<label class="chk"><input id="is_hourly_paid" type="checkbox"> 時給制</label>
+<label>月給（基本給＋固定手当・円）<input id="monthly_base_salary" type="number" min="0" step="1000" inputmode="numeric"></label>
+<label>月の所定労働日数（日）<input id="monthly_scheduled_days" type="number" min="0" step="1" inputmode="decimal"></label>
+<label>時給（円）<input id="hourly_wage" type="number" min="0" step="10" inputmode="numeric"></label>
+<label>1日の所定労働時間（時間）<input id="daily_scheduled_hours" type="number" min="0" step="0.5" inputmode="decimal"></label>
+<label>過去3か月の賃金総額（円）<input id="past3m_total_wage" type="number" min="0" step="1000" inputmode="numeric"></label>
+<label>過去3か月の暦日数（日）<input id="past3m_calendar_days" type="number" min="0" step="1" inputmode="decimal"></label>
+<label>過去3か月の労働日数（日）<input id="past3m_worked_days" type="number" min="0" step="1" inputmode="decimal"></label>
+<label>標準報酬月額（円）<input id="std_monthly_remuneration" type="number" min="0" step="1000" inputmode="numeric"></label>
+<button type="button" id="reset" class="ghost">初期値リセット</button>
+</section>
+<section class="card" id="result" aria-live="polite"><h2>診断結果</h2>
+<div class="grid" id="summary"></div>
+<div id="warnings"></div>
+<figure><svg id="chart" viewBox="0 0 320 120" role="img" aria-label="保有日数の内訳グラフ"></svg><figcaption id="chartcap"></figcaption></figure>
+<button type="button" id="copy">結果をコピー</button> <span id="copymsg" role="status"></span>
+</section>
+<section class="card"><h2>関連リンク</h2><ul>
+<li><a href="https://note.com/wotaby" target="_blank" rel="noopener">【2026年12月最新】バイトも正社員も損しない！有給休暇の比例付与・時効消滅・退職時全消化の完全手順（note解説）</a></li>
+<li><a href="https://www.amazon.co.jp/s?k=%E6%9C%89%E7%B5%A6%E4%BC%91%E6%9A%87+%E5%8A%B4%E5%83%8D%E5%9F%BA%E6%BA%96%E6%B3%95&amp;tag=henachokoo09-22" target="_blank" rel="noopener sponsored">労働法・労務知識の実用書籍を探す（Amazon・PR）</a></li>
+<li><a href="https://wotaby.github.io/overtime-unpaid-checker/" target="_blank" rel="noopener">未払い残業代チェッカー</a></li>
+<li><a href="https://wotaby.github.io/parttime-pay-checker/" target="_blank" rel="noopener">アルバイト給与・割増計算チェッカー</a></li>
+</ul></section>
+</main>
+<footer><p>本ツールは労働基準法に基づく法定基準の概算です。企業独自の上乗せ付与・特別休暇・一斉付与・出勤率のみなし算定（産休・育休・労災等）により実際の日数・金額は異なります。個別のご相談は最寄りの都道府県労働局・労働基準監督署（総合労働相談コーナー）へ。</p>
+<p>出典：厚生労働省「確かめよう労働条件」、労働基準法第39条・第12条・第115条ほか。</p></footer>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
